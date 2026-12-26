@@ -4,6 +4,7 @@
 	<strong>Început:</strong> {formatdate date=$StartDate key=reservation_email}<br/>
 	<strong>Sfârșit:</strong> {formatdate date=$EndDate key=reservation_email}<br/>
 	<strong>Titlu:</strong> {$Title}<br/>
+	<strong>Organizație:</strong> {$UserOrganization}<br/>
 	<strong>Descriere:</strong> {$Description|nl2br}
 	{if $Attributes|default:array()|count > 0}
 		<br/>
@@ -124,15 +125,15 @@
 
 
 {if !empty($CreatedBy)}
-	<p><strong>Creat de:</strong> {$CreatedBy}</p>
+	<p><strong>Creat de:</strong> {$UserName}</p>
 {/if}
 
 {if !empty($ApprovedBy)}
-    <p>Codul de intrare în sală este:<strong>{if $resource.notes}{$resource.notes|sanitize_rich_text|url2link|nl2br}<br/>{/if}</strong></p>
+    <p>Codul de intrare în sală este:<strong>{if $resource.notes}{$resource.notes|sanitize_rich_text|url2link|nl2br}{/if}</strong></p>
 	<p><strong>Aprobat de:</strong> {$ApprovedBy}</p>
 {/if}
 
-<p><strong>Număr comandă:</strong> {$ReferenceNumber}</p>
+<p><strong>Număr de referință:</strong> {$ReferenceNumber}</p>
 
 {if !$Deleted}
 	<a href="{$ScriptUrl}/{$ReservationUrl}">Verifică rezervarea</a>
