@@ -4,7 +4,7 @@
 e-Mail: {$EmailAddress}<br/>
 Nume: {$FullName}<br/>
 Telefon: {$Phone}<br/>
-Trupă: {$Organization}<br/>
+Organizație: {$Organization}<br/>
 Poziție: {$Position}<br/>
 Parolă temporară: {$Password|escape:'html'}<br/>
 <br/>
