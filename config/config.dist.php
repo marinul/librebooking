@@ -460,7 +460,7 @@ return [
             'require.email.activation' => false,
 
             # Automatically subscribe new users to email notifications (true/false)
-            'auto.subscribe.email' => false,
+            'auto.subscribe.email' => true,
 
             # Notify the admin when a new user registers (true/false)
             'notify.admin' => false,
