@@ -100,6 +100,7 @@ abstract class ReservationEmailMessage extends EmailMessage
         );
 
         $this->Set('UserName', self::EscapeHtml($this->reservationOwner->FullName()));
+        $this->Set('UserOrganization', $this->reservationOwner->GetAttribute(UserAttribute::Organization));
         $this->Set('StartDate', $currentInstance->StartDate()->ToTimezone($this->timezone));
         $this->Set('EndDate', $currentInstance->EndDate()->ToTimezone($this->timezone));
         $this->Set('ScheduleId', $this->reservationSeries->ScheduleId());
