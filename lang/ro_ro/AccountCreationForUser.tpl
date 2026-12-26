@@ -1,7 +1,7 @@
 <p>{$FullName},</p>
 
 <p>Contul pentru {$AppTitle} a fost creat cu următoarele detalii:<br/>
-e-Mail: {$EmailAddress}<br/>
+Email: {$EmailAddress}<br/>
 Nume: {$FullName}<br/>
 Telefon: {$Phone}<br/>
 Organizație: {$Organization}<br/>
