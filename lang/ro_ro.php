@@ -187,7 +187,7 @@ class ro_ro extends en_gb
         $strings['Email'] = 'Email';
         $strings['EmailAddress'] = 'Adresa Email';
         $strings['Phone'] = 'Telefon';
-        $strings['Organization'] = 'Trupa';
+        $strings['Organization'] = 'Organizația';
         $strings['Position'] = 'Poziția';
         $strings['Language'] = 'Limba';
         $strings['Permissions'] = 'Permisiuni';
