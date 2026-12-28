@@ -28,8 +28,19 @@ class ResourceDetailsPage extends Page implements IResourceDetailsPage
     {
         $this->Set('resourceName', $resource->GetName());
         $this->Set('description', $resource->GetDescription());
-        $this->Set('notes', $resource->GetNotes());
-        $this->Set('contactInformation', $resource->GetContact());
+        //$this->Set('notes', $resource->GetNotes());
+	// Only application administrators can view resource notes.
+	$isApplicationAdmin = ServiceLocator::GetServer()
+    		->GetUserSession()
+    		->IsAdmin;
+
+	$this->Set('isApplicationAdmin', $isApplicationAdmin);
+
+	$this->Set(
+	    'notes',
+	    $isApplicationAdmin ? $resource->GetNotes() : ''
+	);
+	$this->Set('contactInformation', $resource->GetContact());
         $this->Set('locationInformation', $resource->GetLocation());
         $this->Set('allowMultiday', $resource->GetAllowMultiday());
         $this->Set('minimumDuration', $resource->GetMinLength());
