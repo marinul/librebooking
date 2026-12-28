@@ -160,6 +160,7 @@
                     {translate key=NoDescriptionLabel}
                 {/if}
                 </div>
+		{if $isApplicationAdmin}
                 <span class="fw-bold mt-2">{translate key=Notes}</span>                
                 <div class="noteContent px-2">
                 {if $notes neq ''}
@@ -168,6 +169,7 @@
                     {translate key=NoNotesLabel}
                 {/if}
                 </div>
+		{/if}
             </div>
         </div>
     </div>
