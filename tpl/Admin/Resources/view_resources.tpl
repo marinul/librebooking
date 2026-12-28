@@ -1,5 +1,4 @@
 {include file='globalheader.tpl' DataTable=true}
-
 <div id="page-manage-resources" class="admin-page">
     <div class="clearfix border-bottom mb-3">
         <h1 class="float-start">{translate key='ManageResources'}</h1>
@@ -281,6 +280,7 @@
                                                                     </div>
                                                                 {/strip}
                                                             </div>
+							    {if $isApplicationAdmin}
                                                             <div>
                                                                 <label class="inline fw-bold">{translate key='Notes'}</label>
                                                                 <div class="notesValue">
@@ -291,6 +291,7 @@
                                                                     {/if}
                                                                 </div>
                                                             </div>
+							    {/if}
                                                             <div>
                                                                 <label class="inline fw-bold">{translate key='ResourceAdministrator'}</label>
                                                                 <span>
