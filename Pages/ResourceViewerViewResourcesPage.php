@@ -24,7 +24,8 @@ class ResourceViewerViewResourcesPage extends Page implements IPageable
 
     public function PageLoad()
     {
-        $this->presenter->PageLoad();
+	$this->presenter->PageLoad();
+	$this->Set('isApplicationAdmin', ServiceLocator::GetServer()->GetUserSession()->IsAdmin);
         $this->Display('Admin/Resources/view_resources.tpl');
     }
 
