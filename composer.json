@@ -15,17 +15,17 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpunit/phpunit": "^11.3",
-        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-phpunit": "^2.1",
         "vincentlanglet/twig-cs-fixer": "^4.2",
-        "psalm/phar": "^7.44"
+        "psalm/phar": "^7.51"
     },
     "require": {
         "php": ">=8.4",
         "smarty/smarty": "^5.9",
         "stripe/stripe-php": "^23.1",
         "monolog/monolog": "^3.14",
-        "google/recaptcha": "2.3.*",
+        "google/recaptcha": "2.4.*",
         "gregwar/captcha": "^2.1",
         "google/apiclient": "^2.20",
         "joelbutcher/facebook-graph-sdk": "^6.1",
