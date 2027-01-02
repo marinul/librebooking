@@ -7,25 +7,16 @@ require_once(ROOT_DIR . 'Pages/Admin/ManageSchedulesPage.php');
 
 class ManageSchedulesPresenterTest extends TestBase
 {
-    /**
-     * @var IManageSchedulesPage|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $page;
+    private IManageSchedulesPage&\PHPUnit\Framework\MockObject\Stub $page;
 
     /**
      * @var IScheduleRepository|PHPUnit\Framework\MockObject\MockObject
      */
     private $scheduleRepo;
 
-    /**
-     * @var IResourceRepository|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $resourceRepo;
+    private IResourceRepository&\PHPUnit\Framework\MockObject\Stub $resourceRepo;
 
-    /**
-     * @var IGroupViewRepository|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $groupRepo;
+    private IGroupViewRepository&\PHPUnit\Framework\MockObject\Stub $groupRepo;
 
     /**
      * @var ManageScheduleService
@@ -36,10 +27,10 @@ class ManageSchedulesPresenterTest extends TestBase
     {
         parent::setup();
 
-        $this->page = $this->createMock('IManageSchedulesPage');
+        $this->page = $this->createStub('IManageSchedulesPage');
         $this->scheduleRepo = $this->createMock('IScheduleRepository');
-        $this->resourceRepo = $this->createMock('IResourceRepository');
-        $this->groupRepo = $this->createMock('IGroupViewRepository');
+        $this->resourceRepo = $this->createStub('IResourceRepository');
+        $this->groupRepo = $this->createStub('IGroupViewRepository');
 
         $this->service = new ManageScheduleService($this->scheduleRepo, $this->resourceRepo);
     }
@@ -47,6 +38,21 @@ class ManageSchedulesPresenterTest extends TestBase
     public function teardown(): void
     {
         parent::teardown();
+    }
+
+    private function CreatePresenter(
+        IManageSchedulesPage $page,
+        ?IResourceRepository $resourceRepo = null,
+    ): ManageSchedulesPresenter {
+        $service = $resourceRepo === null
+            ? $this->service
+            : new ManageScheduleService(scheduleRepository: $this->scheduleRepo, resourceRepository: $resourceRepo);
+
+        return new ManageSchedulesPresenter(
+            page: $page,
+            manageSchedulesService: $service,
+            groupViewRepository: $this->groupRepo,
+        );
     }
 
     public function testLayoutIsParsedFromPage()
@@ -58,23 +64,25 @@ class ManageSchedulesPresenterTest extends TestBase
 
         $expectedLayout = ScheduleLayout::Parse($timezone, $reservableSlots, $blockedSlots);
 
-        $this->page->expects($this->once())
+        $page = $this->createMock('IManageSchedulesPage');
+
+        $page->expects($this->once())
                 ->method('GetScheduleId')
                 ->willReturn($scheduleId);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetLayoutTimezone')
                 ->willReturn($timezone);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetUsingSingleLayout')
                 ->willReturn(true);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetReservableSlots')
                 ->willReturn($reservableSlots);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetBlockedSlots')
                 ->willReturn($blockedSlots);
 
@@ -82,7 +90,7 @@ class ManageSchedulesPresenterTest extends TestBase
                 ->method('AddScheduleLayout')
                 ->with($this->equalTo($scheduleId), $this->equalTo($expectedLayout));
 
-        $presenter = new ManageSchedulesPresenter($this->page, $this->service, $this->groupRepo);
+        $presenter = $this->CreatePresenter(page: $page);
         $presenter->ChangeLayout();
     }
 
@@ -100,23 +108,25 @@ class ManageSchedulesPresenterTest extends TestBase
 
         $expectedLayout = ScheduleLayout::ParseDaily($timezone, $reservableSlots, $blockedSlots);
 
-        $this->page->expects($this->once())
+        $page = $this->createMock('IManageSchedulesPage');
+
+        $page->expects($this->once())
                 ->method('GetScheduleId')
                 ->willReturn($scheduleId);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetLayoutTimezone')
                 ->willReturn($timezone);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetUsingSingleLayout')
                 ->willReturn(false);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetDailyReservableSlots')
                 ->willReturn($reservableSlots);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetDailyBlockedSlots')
                 ->willReturn($blockedSlots);
 
@@ -124,7 +134,7 @@ class ManageSchedulesPresenterTest extends TestBase
                 ->method('AddScheduleLayout')
                 ->with($this->equalTo($scheduleId), $this->equalTo($expectedLayout));
 
-        $presenter = new ManageSchedulesPresenter($this->page, $this->service, $this->groupRepo);
+        $presenter = $this->CreatePresenter(page: $page);
         $presenter->ChangeLayout();
     }
 
@@ -137,19 +147,21 @@ class ManageSchedulesPresenterTest extends TestBase
 
         $expectedSchedule = new Schedule(null, $name, false, $startDay, $daysVisible);
 
-        $this->page->expects($this->once())
+        $page = $this->createMock('IManageSchedulesPage');
+
+        $page->expects($this->once())
                 ->method('GetSourceScheduleId')
                 ->willReturn($sourceScheduleId);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetScheduleName')
                 ->willReturn($name);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetStartDay')
                 ->willReturn($startDay);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetDaysVisible')
                 ->willReturn($daysVisible);
 
@@ -157,7 +169,7 @@ class ManageSchedulesPresenterTest extends TestBase
                 ->method('Add')
                 ->with($this->equalTo($expectedSchedule), $this->equalTo($sourceScheduleId));
 
-        $presenter = new ManageSchedulesPresenter($this->page, $this->service, $this->groupRepo);
+        $presenter = $this->CreatePresenter(page: $page);
         $presenter->Add();
     }
 
@@ -175,11 +187,12 @@ class ManageSchedulesPresenterTest extends TestBase
 
         $resources = [$resource1, $resource2];
 
-        $this->page->expects($this->once())
+        $page = $this->createMock('IManageSchedulesPage');
+        $page->expects($this->once())
                 ->method('GetScheduleId')
                 ->willReturn($scheduleId);
 
-        $this->page->expects($this->once())
+        $page->expects($this->once())
                 ->method('GetTargetScheduleId')
                 ->willReturn($targetId);
 
@@ -192,13 +205,14 @@ class ManageSchedulesPresenterTest extends TestBase
                 ->method('Delete')
                 ->with($this->equalTo($schedule));
 
-        $this->resourceRepo->expects($this->once())
+        $resourceRepo = $this->createMock('IResourceRepository');
+        $resourceRepo->expects($this->once())
                 ->method('GetScheduleResources')
                 ->with($this->equalTo($scheduleId))
                 ->willReturn($resources);
 
         $matcher = $this->exactly(2);
-        $this->resourceRepo->expects($matcher)
+        $resourceRepo->expects($matcher)
                 ->method('Update')
                 ->willReturnCallback(function ($resource) use ($matcher, $resource1, $resource2) {
                     match ($matcher->numberOfInvocations()) {
@@ -208,7 +222,7 @@ class ManageSchedulesPresenterTest extends TestBase
                     };
                 });
 
-        $presenter = new ManageSchedulesPresenter($this->page, $this->service, $this->groupRepo);
+        $presenter = $this->CreatePresenter(page: $page, resourceRepo: $resourceRepo);
 
         $presenter->Delete();
     }
@@ -291,21 +305,22 @@ class ManageSchedulesPresenterTest extends TestBase
     {
         $schedule = new FakeSchedule();
 
-        $this->page->method('GetScheduleId')->willReturn(1);
-        $this->page->method('GetAvailableAllYear')->willReturn(false);
-        $this->page->method('GetAvailabilityBegin')->willReturn($start);
-        $this->page->method('GetAvailabilityEnd')->willReturn($end);
+        $page = $this->createMock('IManageSchedulesPage');
+        $page->method('GetScheduleId')->willReturn(1);
+        $page->method('GetAvailableAllYear')->willReturn(false);
+        $page->method('GetAvailabilityBegin')->willReturn($start);
+        $page->method('GetAvailabilityEnd')->willReturn($end);
 
         $this->scheduleRepo->method('LoadById')->willReturn($schedule);
         $this->scheduleRepo->expects($this->never())->method('Update');
 
         // The form replaces the displayed availability with the response, so
         // the stored availability must still be shown.
-        $this->page->expects($this->once())
+        $page->expects($this->once())
             ->method('DisplayAvailability')
             ->with($this->identicalTo($schedule));
 
-        $presenter = new ManageSchedulesPresenter($this->page, $this->service, $this->groupRepo);
+        $presenter = $this->CreatePresenter(page: $page);
         $presenter->ChangeAvailability();
 
         $this->assertTrue($schedule->HasAvailability());

@@ -11,25 +11,12 @@ class ParticipationPresenterTest extends TestBase
      */
     private $page;
 
-    /**
-     * @var IReservationRepository|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $reservationRepo;
+    private IReservationRepository&\PHPUnit\Framework\MockObject\Stub $reservationRepo;
 
-    /**
-     * @var IReservationViewRepository|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $reservationViewRepo;
+    private IReservationViewRepository&\PHPUnit\Framework\MockObject\Stub $reservationViewRepo;
 
-    /**
-     * @var IScheduleRepository|PHPUnit\Framework\MockObject\MockObject
-     */
-    private $scheduleRepository;
+    private IScheduleRepository&\PHPUnit\Framework\MockObject\Stub $scheduleRepository;
 
-    /**
-     * @var ParticipationPresenter
-     */
-    private $presenter;
     /**
      * @var FakeParticipationNotification
      */
@@ -40,16 +27,22 @@ class ParticipationPresenterTest extends TestBase
         parent::setup();
 
         $this->page = $this->createMock('IParticipationPage');
-        $this->reservationRepo = $this->createMock('IReservationRepository');
-        $this->reservationViewRepo = $this->createMock('IReservationViewRepository');
-        $this->scheduleRepository = $this->createMock('IScheduleRepository');
+        $this->reservationRepo = $this->createStub(IReservationRepository::class);
+        $this->reservationViewRepo = $this->createStub(IReservationViewRepository::class);
+        $this->scheduleRepository = $this->createStub('IScheduleRepository');
         $this->participationNotification = new FakeParticipationNotification();
         $rules = [new ReservationStartTimeRule($this->scheduleRepository), new ResourceMinimumNoticeRuleAdd($this->fakeUser), new ResourceMaximumNoticeRule($this->fakeUser)];
-        $this->presenter = new ParticipationPresenter(
-            $this->page,
-            $this->reservationRepo,
-            $this->reservationViewRepo,
-            $this->participationNotification
+    }
+
+    private function CreatePresenter(
+        ?IReservationRepository $reservationRepo = null,
+        ?IReservationViewRepository $reservationViewRepo = null,
+    ): ParticipationPresenter {
+        return new ParticipationPresenter(
+            page: $this->page,
+            reservationRepository: $reservationRepo ?? $this->reservationRepo,
+            reservationViewRepository: $reservationViewRepo ?? $this->reservationViewRepo,
+            participationNotification: $this->participationNotification,
         );
     }
 
@@ -101,7 +94,8 @@ class ParticipationPresenterTest extends TestBase
             ->method('GetUserId')
             ->willReturn($currentUserId);
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo = $this->createMock(IReservationRepository::class);
+        $reservationRepo->expects($this->once())
             ->method('LoadByReferenceNumber')
             ->with($this->equalTo($referenceNumber))
             ->willReturn($series);
@@ -110,7 +104,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('DisplayResult')
             ->with($this->stringContains('MaxParticipants'));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationRepo: $reservationRepo)->PageLoad();
     }
 
     public function testWhenUserJoinsAndThereIsSpace()
@@ -156,7 +150,8 @@ class ParticipationPresenterTest extends TestBase
             ->method('GetUserId')
             ->willReturn($currentUserId);
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo = $this->createMock(IReservationRepository::class);
+        $reservationRepo->expects($this->once())
             ->method('LoadByReferenceNumber')
             ->with($this->equalTo($referenceNumber))
             ->willReturn($series);
@@ -165,7 +160,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('DisplayResult')
             ->with($this->stringContains('ParticipationNotAllowed'));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationRepo: $reservationRepo)->PageLoad();
 
         $this->assertFalse($this->participationNotification->_Notified);
     }
@@ -213,7 +208,8 @@ class ParticipationPresenterTest extends TestBase
             ->method('GetUserId')
             ->willReturn($currentUserId);
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo = $this->createMock(IReservationRepository::class);
+        $reservationRepo->expects($this->once())
             ->method('LoadByReferenceNumber')
             ->with($this->equalTo($referenceNumber))
             ->willReturn($series);
@@ -222,7 +218,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('DisplayResult')
             ->with($this->stringContains('ParticipationNotAllowed'));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationRepo: $reservationRepo)->PageLoad();
 
         $this->assertFalse($this->participationNotification->_Notified);
     }
@@ -262,7 +258,8 @@ class ParticipationPresenterTest extends TestBase
         $reservations[] = new ReservationItemView();
         $reservations[] = new ReservationItemView();
 
-        $this->reservationViewRepo->expects($this->once())
+        $reservationViewRepo = $this->createMock(IReservationViewRepository::class);
+        $reservationViewRepo->expects($this->once())
             ->method('GetReservations')
             ->with($this->equalTo($startDate), $this->equalTo($endDate), $this->equalTo($userId), $this->equalTo($inviteeLevel))
             ->willReturn($reservations);
@@ -271,7 +268,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('BindReservations')
             ->with($this->equalTo($reservations));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationViewRepo: $reservationViewRepo)->PageLoad();
     }
 
     public function testWhenReservationStartConstraintIsViolated()
@@ -303,7 +300,8 @@ class ParticipationPresenterTest extends TestBase
             ->method('GetUserId')
             ->willReturn($currentUserId);
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo = $this->createMock(IReservationRepository::class);
+        $reservationRepo->expects($this->once())
             ->method('LoadByReferenceNumber')
             ->with($this->equalTo($referenceNumber))
             ->willReturn($series);
@@ -312,7 +310,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('DisplayResult')
             ->with($this->stringContains('StartIsInPast'));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationRepo: $reservationRepo)->PageLoad();
 
         $this->assertFalse($this->participationNotification->_Notified);
     }
@@ -323,8 +321,8 @@ class ParticipationPresenterTest extends TestBase
         $currentUserId = 1029;
         $referenceNumber = 'abc123';
         $series = $this->createMock('ExistingReservationSeries');
-        $series->expects($this->any())->method('GetAllowParticipation')->willReturn(true);
-        $series->expects($this->any())->method('AllResources')->willReturn([]);
+        $series->method('GetAllowParticipation')->willReturn(true);
+        $series->method('AllResources')->willReturn([]);
 
         $this->page->expects($this->once())
             ->method('GetResponseType')
@@ -342,7 +340,8 @@ class ParticipationPresenterTest extends TestBase
             ->method('GetUserId')
             ->willReturn($currentUserId);
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo = $this->createMock(IReservationRepository::class);
+        $reservationRepo->expects($this->once())
             ->method('LoadByReferenceNumber')
             ->with($this->equalTo($referenceNumber))
             ->willReturn($series);
@@ -351,7 +350,7 @@ class ParticipationPresenterTest extends TestBase
             ->method($seriesMethod)
             ->with($this->equalTo($currentUserId));
 
-        $this->reservationRepo->expects($this->once())
+        $reservationRepo->expects($this->once())
             ->method('Update')
             ->with($this->equalTo($series));
 
@@ -359,7 +358,7 @@ class ParticipationPresenterTest extends TestBase
             ->method('DisplayResult')
             ->with($this->equalTo(null));
 
-        $this->presenter->PageLoad();
+        $this->CreatePresenter(reservationRepo: $reservationRepo)->PageLoad();
 
         $this->assertTrue($this->participationNotification->_Notified);
     }
